@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10101a">
+    <title>RemoveBG - Removedor de Fundo</title>
+    <link rel="stylesheet" href="style.css">
+
+    <script type="importmap">
+    {
+      "imports": {
+        "@imgly/background-removal": "https://esm.sh/@imgly/background-removal@1.7.0"
+      }
+    }
+    </script>
+</head>
+<body>
+
+    <header class="header">
+        <a href="#" class="logo">
+            <span class="logo-icon">✦</span>
+            Remove<span>BG</span>
+        </a>
+        <span class="header-tag">INTELIGÊNCIA ARTIFICIAL</span>
+    </header>
+
+    <main class="container">
+
+        <section class="hero">
+            <div class="tag">
+                <span class="dot"></span>
+                REMOÇÃO INTELIGENTE DE FUNDO
+            </div>
+
+            <h1>Remova o fundo das suas fotos <span>em segundos.</span></h1>
+
+            <p>
+                Envie uma imagem e deixe a inteligência artificial
+                fazer todo o trabalho por você.
+            </p>
+        </section>
+
+        <section class="workspace">
+
+            <div class="upload-area" id="uploadArea">
+                <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" hidden>
+
+                <div class="upload-icon">↑</div>
+
+                <h2>Arraste sua imagem aqui</h2>
+                <p>ou clique no botão abaixo para selecionar</p>
+
+                <button class="primary-button" id="selectButton">
+                    Selecionar imagem
+                </button>
+
+                <span class="file-info">PNG, JPG ou WEBP</span>
+            </div>
+
+            <div class="editor hidden" id="editor">
+
+                <div class="image-grid">
+
+                    <div class="image-card">
+                        <div class="image-heading">
+                            <span>Original</span>
+                            <span class="image-label">ANTES</span>
+                        </div>
+
+                        <div class="image-preview">
+                            <img id="originalImage" alt="Imagem original">
+                        </div>
+                    </div>
+
+                    <div class="image-card">
+                        <div class="image-heading">
+                            <span>Resultado</span>
+                            <span class="image-label result-label">DEPOIS</span>
+                        </div>
+
+                        <div class="image-preview checkerboard" id="resultPreview">
+                            <img id="resultImage" alt="Imagem sem fundo" class="hidden">
+                            <div class="placeholder" id="placeholder">
+                                <span>✦</span>
+                                <p>Seu resultado aparecerá aqui</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="progress-area hidden" id="progressArea">
+                    <div class="progress-info">
+                        <span id="statusText">Preparando imagem...</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+
+                <div class="editor-actions">
+                    <button class="secondary-button" id="resetButton">
+                        Escolher outra imagem
+                    </button>
+
+                    <button class="primary-button" id="removeButton">
+                        ✦ Remover fundo
+                    </button>
+
+                    <button class="download-button hidden" id="downloadButton">
+                        ↓ Baixar PNG
+                    </button>
+                </div>
+
+                <p class="privacy-note">
+                    🔒 Sua imagem é processada diretamente no navegador.
+                </p>
+
+            </div>
+
+        </section>
+
+        <section class="features">
+            <div class="feature">
+                <span>✦</span>
+                <h3>Inteligência artificial</h3>
+                <p>Identificação automática do objeto principal.</p>
+            </div>
+
+            <div class="feature">
+                <span>◈</span>
+                <h3>Alta praticidade</h3>
+                <p>Remova fundos sem precisar editar manualmente.</p>
+            </div>
+
+            <div class="feature">
+                <span>↓</span>
+                <h3>Download em PNG</h3>
+                <p>Baixe sua imagem preservando a transparência.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>© 2026 RemoveBG. Ferramenta experimental de edição de imagens.</p>
+    </footer>
+
+    <script type="module" src="script.js"></script>
+
+</body>
+</html>
