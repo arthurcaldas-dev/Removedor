@@ -1,7 +1,10 @@
 
 import { removeBackground } from "@imgly/background-removal";
 
-// Elementos da página
+// ==========================================
+// ELEMENTOS DA PÁGINA
+// ==========================================
+
 const fileInput = document.getElementById("fileInput");
 const uploadArea = document.getElementById("uploadArea");
 const selectButton = document.getElementById("selectButton");
@@ -21,15 +24,42 @@ const statusText = document.getElementById("statusText");
 
 const placeholder = document.getElementById("placeholder");
 
-// Variáveis
+// ==========================================
+// CONFIGURAÇÕES
+// ==========================================
+
+const CONFIG = {
+    model: "isnet_fp16",
+
+    publicPath:
+        "https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/",
+
+    debug: true,
+
+    output: {
+        format: "image/png",
+        quality: 1
+    }
+};
+
+// ==========================================
+// VARIÁVEIS
+// ==========================================
+
 let selectedFile = null;
 let resultBlob = null;
+
 let originalURL = null;
 let resultURL = null;
+
 let processing = false;
 
-// Selecionar imagem
-selectButton.addEventListener("click", () => {
+// ==========================================
+// SELECIONAR IMAGEM
+// ==========================================
+
+selectButton.addEventListener("click", (event) => {
+    event.stopPropagation();
     fileInput.click();
 });
 
@@ -39,20 +69,28 @@ uploadArea.addEventListener("click", (event) => {
     }
 });
 
-// Receber imagem
+// ==========================================
+// RECEBER IMAGEM
+// ==========================================
+
 fileInput.addEventListener("change", (event) => {
+
     const file = event.target.files[0];
 
     if (file) {
         loadImage(file);
     }
+
 });
 
-// Carregar imagem
+// ==========================================
+// CARREGAR IMAGEM
+// ==========================================
+
 function loadImage(file) {
 
     if (!file.type.startsWith("image/")) {
-        alert("Selecione um arquivo de imagem válido.");
+        alert("Selecione uma imagem válida.");
         return;
     }
 
@@ -72,7 +110,9 @@ function loadImage(file) {
 
     originalImage.src = originalURL;
 
+    resultImage.src = "";
     resultImage.classList.add("hidden");
+
     placeholder.classList.remove("hidden");
 
     downloadButton.classList.add("hidden");
@@ -82,20 +122,36 @@ function loadImage(file) {
     editor.classList.remove("hidden");
 
     removeButton.disabled = false;
+    resetButton.disabled = false;
+
     removeButton.textContent = "✦ Remover fundo";
+
+    statusText.textContent = "Aguardando processamento...";
+
+    progressFill.style.width = "0%";
+    progressPercent.textContent = "0%";
 }
 
-// Arrastar e soltar
+// ==========================================
+// ARRASTAR E SOLTAR
+// ==========================================
+
 uploadArea.addEventListener("dragover", (event) => {
+
     event.preventDefault();
+
     uploadArea.classList.add("dragover");
+
 });
 
 uploadArea.addEventListener("dragleave", () => {
+
     uploadArea.classList.remove("dragover");
+
 });
 
 uploadArea.addEventListener("drop", (event) => {
+
     event.preventDefault();
 
     uploadArea.classList.remove("dragover");
@@ -105,9 +161,13 @@ uploadArea.addEventListener("drop", (event) => {
     if (file) {
         loadImage(file);
     }
+
 });
 
-// Remover fundo com IA
+// ==========================================
+// REMOVER FUNDO COM INTELIGÊNCIA ARTIFICIAL
+// ==========================================
+
 removeButton.addEventListener("click", async () => {
 
     if (!selectedFile || processing) return;
@@ -118,111 +178,192 @@ removeButton.addEventListener("click", async () => {
     resetButton.disabled = true;
 
     downloadButton.classList.add("hidden");
+
     progressArea.classList.remove("hidden");
 
     statusText.textContent = "Inicializando inteligência artificial...";
+
     progressPercent.textContent = "0%";
+
     progressFill.style.width = "0%";
+
+    console.log("================================");
+    console.log("REMOVEBG - INICIANDO PROCESSAMENTO");
+    console.log("Modelo:", CONFIG.model);
+    console.log("Arquivo:", selectedFile.name);
+    console.log("Tamanho:", selectedFile.size);
+    console.log("================================");
 
     try {
 
-        const blob = await removeBackground(selectedFile, {
+        statusText.textContent = "Carregando modelo de IA...";
 
-            model: "medium",
+        const blob = await removeBackground(
+            selectedFile,
+            {
+                ...CONFIG,
 
-            output: {
-                format: "image/png",
-                quality: 1
-            },
+                progress: (key, current, total) => {
 
-            publicPath:
-                "https://staticimgly.com/@imgly/background-removal-data/1.7.0/",
-
-            progress: (key, current, total) => {
-
-                if (total > 0) {
-
-                    const percentage = Math.round(
-                        (current / total) * 100
+                    console.log(
+                        "Progresso:",
+                        key,
+                        current,
+                        total
                     );
 
-                    progressFill.style.width = percentage + "%";
-                    progressPercent.textContent = percentage + "%";
-                }
+                    if (total > 0) {
 
-                statusText.textContent = "Processando: " + key;
+                        const percentage = Math.min(
+                            100,
+                            Math.round((current / total) * 100)
+                        );
+
+                        progressFill.style.width =
+                            percentage + "%";
+
+                        progressPercent.textContent =
+                            percentage + "%";
+                    }
+
+                    if (key) {
+
+                        statusText.textContent =
+                            "Processando: " + key;
+
+                    }
+
+                }
             }
-        });
+        );
+
+        // Verificar resultado
+
+        if (!blob || blob.size === 0) {
+            throw new Error(
+                "A inteligência artificial retornou uma imagem vazia."
+            );
+        }
 
         resultBlob = blob;
+
+        // Criar URL do resultado
 
         resultURL = URL.createObjectURL(blob);
 
         resultImage.src = resultURL;
 
         resultImage.classList.remove("hidden");
+
         placeholder.classList.add("hidden");
 
+        // Finalizar progresso
+
         progressFill.style.width = "100%";
+
         progressPercent.textContent = "100%";
 
-        statusText.textContent = "Imagem processada com sucesso!";
+        statusText.textContent =
+            "Fundo removido com sucesso!";
+
+        // Mostrar download
 
         downloadButton.classList.remove("hidden");
 
+        console.log("================================");
+        console.log("REMOVEBG - SUCESSO");
+        console.log("Tamanho do resultado:", blob.size);
+        console.log("================================");
+
     } catch (error) {
 
-        console.error("Erro ao remover fundo:", error);
+        console.error("================================");
+        console.error("ERRO NO REMOVEBG:");
+        console.error(error);
+        console.error("================================");
 
         statusText.textContent =
-            "Não foi possível processar a imagem.";
+            "Falha ao processar a imagem.";
 
-        alert(
-            "Ocorreu um erro ao remover o fundo. " +
-            "Verifique sua conexão com a internet e tente novamente."
-        );
+        progressFill.style.width = "0%";
+
+        progressPercent.textContent = "Erro";
+
+        let mensagem = "Não foi possível remover o fundo.";
+
+        if (error.message) {
+            mensagem += "\n\nDetalhes: " + error.message;
+        }
+
+        mensagem +=
+            "\n\nAbra o console do navegador para verificar o erro completo.";
+
+        alert(mensagem);
 
     } finally {
 
         processing = false;
 
         removeButton.disabled = false;
+
         resetButton.disabled = false;
 
         removeButton.textContent = "✦ Remover fundo";
+
     }
+
 });
 
-// Baixar resultado
+// ==========================================
+// BAIXAR IMAGEM
+// ==========================================
+
 downloadButton.addEventListener("click", () => {
 
-    if (!resultBlob) return;
+    if (!resultBlob || !resultURL) return;
 
     const link = document.createElement("a");
 
     link.href = resultURL;
+
     link.download = "imagem-sem-fundo.png";
 
     document.body.appendChild(link);
+
     link.click();
+
     link.remove();
+
 });
 
-// Limpar URLs temporárias
+// ==========================================
+// LIMPAR URLS TEMPORÁRIAS
+// ==========================================
+
 function clearURLs() {
 
     if (originalURL) {
+
         URL.revokeObjectURL(originalURL);
+
         originalURL = null;
+
     }
 
     if (resultURL) {
+
         URL.revokeObjectURL(resultURL);
+
         resultURL = null;
+
     }
+
 }
 
-// Escolher outra imagem
+// ==========================================
+// ESCOLHER OUTRA IMAGEM
+// ==========================================
+
 resetButton.addEventListener("click", () => {
 
     if (processing) return;
@@ -230,16 +371,31 @@ resetButton.addEventListener("click", () => {
     clearURLs();
 
     selectedFile = null;
+
     resultBlob = null;
 
     fileInput.value = "";
 
+    originalImage.src = "";
+
+    resultImage.src = "";
+
     editor.classList.add("hidden");
+
     uploadArea.classList.remove("hidden");
 
     progressArea.classList.add("hidden");
+
     downloadButton.classList.add("hidden");
 
     resultImage.classList.add("hidden");
+
     placeholder.classList.remove("hidden");
+
+    progressFill.style.width = "0%";
+
+    progressPercent.textContent = "0%";
+
+    statusText.textContent = "Aguardando imagem...";
+
 });
